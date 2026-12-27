@@ -1,5 +1,5 @@
 function Test-wheel-smoke {
-    if ($env:PACKAGE_TARGET -cnotin @('angle', 'glew', 'gstreamer', 'sdl2', 'sdl3')) {
+    if ($env:PACKAGE_TARGET -cnotin @('angle', 'glew', 'gstreamer', 'sdl2')) {
         throw 'PACKAGE_TARGET must select a supported Windows dependency'
     }
     if ($env:PACKAGE_ARCH -cne 'x64') {

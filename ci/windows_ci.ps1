@@ -45,19 +45,15 @@ function Upload-windows-wheels-to-server($ip) {
 
 function Test-kivy {
     Param(
-        [ValidateSet('stable', 'development')]
-        [string]$KivyTestTarget = 'development'
+        [ValidateSet('stable')]
+        [string]$KivyTestTarget = 'stable'
     )
 
-    if ($env:PACKAGE_TARGET -cnotin @('angle', 'glew', 'gstreamer', 'sdl2', 'sdl3')) {
+    if ($env:PACKAGE_TARGET -cnotin @('angle', 'glew', 'gstreamer', 'sdl2')) {
         throw 'PACKAGE_TARGET must select a supported Windows dependency'
     }
     if ($env:PACKAGE_ARCH -cne 'x64') {
         throw 'Windows integration requires PACKAGE_ARCH=x64'
-    }
-    if (($env:PACKAGE_TARGET -eq 'sdl2' -and $KivyTestTarget -ne 'stable') -or
-        ($env:PACKAGE_TARGET -eq 'sdl3' -and $KivyTestTarget -ne 'development')) {
-        throw 'The selected SDL dependency does not match the Kivy test profile'
     }
     $pipHelp = python -m pip install --help
     if ($LASTEXITCODE -ne 0 -or ($pipHelp -join "`n") -notmatch '--build-constraint') {
@@ -94,19 +90,13 @@ function Test-kivy {
     $localConstraints | ForEach-Object { Write-Host "Local wheel constraint: $_" }
 
     $env:GST_REGISTRY="~/registry.bin"
-    $kivyRef = 'master'
-    $env:KIVY_GL_BACKEND = 'angle_sdl3'
-    $installArgs = @('-m', 'pip', 'install')
-
-    if ($KivyTestTarget -eq 'stable') {
-        $kivyRef = '2.3.2'
-        $env:KIVY_GL_BACKEND = 'angle_sdl2'
-        $constraintsPath = (Resolve-Path -Path (
-            Join-Path -Path $PSScriptRoot -ChildPath 'kivy-stable-test-constraints.txt'
-        ) -ErrorAction Stop).Path
-        $installArgs += @('--constraint', $constraintsPath)
-    }
-    $installArgs += @('--constraint', $localConstraintsPath, '--build-constraint', $localConstraintsPath, '--verbose')
+    $kivyRef = '2.3.2'
+    $env:KIVY_GL_BACKEND = 'angle_sdl2'
+    $constraintsPath = (Resolve-Path -Path (
+        Join-Path -Path $PSScriptRoot -ChildPath 'kivy-stable-test-constraints.txt'
+    ) -ErrorAction Stop).Path
+    $installArgs = @('-m', 'pip', 'install', '--constraint', $constraintsPath,
+        '--constraint', $localConstraintsPath, '--build-constraint', $localConstraintsPath, '--verbose')
 
     Write-Host "Kivy integration target: $KivyTestTarget; ref: $kivyRef; backend: $env:KIVY_GL_BACKEND"
     python -m pip config set install.find-links $wheelDirectory
@@ -161,9 +151,7 @@ function Test-kivy {
         throw 'Locating the installed Kivy tests failed'
     }
     Write-Host "Installed Kivy tests: $testPath"
-    if ($KivyTestTarget -eq 'stable') {
-        Write-Host 'Stable coverage: released Kivy 2.3.2 suite; see win/README.md.'
-    }
+    Write-Host 'Stable coverage: released Kivy 2.3.2 suite; see win/README.md.'
 
     Push-Location -LiteralPath "$testPath" -ErrorAction Stop
     try {

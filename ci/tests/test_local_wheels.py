@@ -184,14 +184,14 @@ class LocalWheelTests(unittest.TestCase):
                 }
             }
             function git { $global:LASTEXITCODE = 0; 'fixture-commit' }
-            try { Test-kivy -KivyTestTarget $env:WHEEL_TEST_PROFILE; exit 0 }
+            try { Test-kivy -KivyTestTarget stable; exit 0 }
             catch { Write-Output $_.Exception.Message; exit 1 }
             finally {
                 ConvertTo-Json -InputObject $script:pythonCalls.ToArray() -Depth 3 |
                     Set-Content -LiteralPath $env:WHEEL_TEST_CALLS -Encoding utf8
             }
         '''
-        cases = [(target, 'valid') for target in ('angle', 'glew', 'gstreamer', 'sdl2', 'sdl3')]
+        cases = [(target, 'valid') for target in ('angle', 'glew', 'gstreamer', 'sdl2')]
         cases += [('glew', kind) for kind in
                   ('missing', 'ambiguous', 'version-mismatch', 'old-pip', 'pip-failure')]
         for target, kind in cases:
@@ -210,7 +210,6 @@ class LocalWheelTests(unittest.TestCase):
                     wheels[1].rename(wheels[1].with_name(wheels[1].name.replace('-1.0-', '-2.0-')))
                 env = {**os.environ, 'PACKAGE_TARGET': target, 'PACKAGE_ARCH': 'x64',
                        'WHEEL_TEST_HELPER': str(ROOT / 'ci/windows_ci.ps1'),
-                       'WHEEL_TEST_PROFILE': 'stable' if target == 'sdl2' else 'development',
                        'WHEEL_TEST_CALLS': str(root / 'python-calls.json'),
                        'WHEEL_TEST_TESTS': str(root / 'installed-tests'),
                        'WHEEL_TEST_PIP_HELP': '' if kind == 'old-pip' else '--build-constraint',
@@ -272,7 +271,7 @@ class LocalWheelTests(unittest.TestCase):
         checker = str(ROOT / 'ci/check_wheel_origins.py')
         smoke = str(ROOT / 'ci/smoke_test_wheels.py')
         cases = {'valid': ('sdl2', ''), 'valid-angle': ('angle', ''),
-                 'unsupported': ('sdl1', ''), 'missing': ('sdl2', ''),
+                 'unsupported': ('sdl3', ''), 'missing': ('sdl2', ''),
                  'origin-failure': ('sdl2', checker), 'smoke-failure': ('sdl2', smoke)}
         for kind, (target, failing) in cases.items():
             with self.subTest(kind=kind):

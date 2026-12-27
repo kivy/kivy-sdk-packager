@@ -1,10 +1,18 @@
 Windows
 =======
 
+These wheels are for Kivy 2.x. Kivy 3's own Windows wheels include SDL3 and ANGLE,
+which Kivy builds with
+[`tools/build_windows_dependencies.sh`](https://github.com/kivy/kivy/blob/master/tools/build_windows_dependencies.sh)
+(ANGLE comes prebuilt from [kivy/angle-builder](https://github.com/kivy/angle-builder)).
+Kivy 3 doesn't use any `kivy_deps` package, so `kivy_deps.sdl3` is no longer built
+here. Its published wheels (up to 0.1.0) stay on PyPI for older Kivy 3 development
+versions.
+
 Pull request CI
 ---------------
 
-The five Windows dependency workflows run on pull requests whose changed files
+The four Windows dependency workflows run on pull requests whose changed files
 match each workflow's path filters. Each PR filter mirrors that workflow's push
 filter. Builds and Kivy integration tests report their actual results, including
 failures. Server and PyPI publication requires a publish marker in the push
@@ -18,22 +26,20 @@ Dependency wheels are built first, then checked against selected Kivy test targe
 | Dependency | Python | Test | Kivy ref | GL backend |
 | --- | --- | --- | --- | --- |
 | ANGLE / GLEW / GStreamer / SDL2 | 3.11–3.14 | Kivy suite | `2.3.2` | `angle_sdl2` |
-| SDL3 | 3.11–3.14 | Kivy suite | `master` | `angle_sdl3` |
-| All five | 3.15 | wheel smoke test | none | none |
+| All four | 3.15 | wheel smoke test | none | none |
 
-This gives 25 x64 build/test combinations: 16 stable, 4 development, and 5 smoke.
-Stable and development name the Kivy test profiles; three stable ANGLE rows are
-forward-compatibility tests.
+This gives 20 x64 build/test combinations: 16 stable and 4 smoke. Stable names the
+Kivy test profile; three stable ANGLE rows are forward-compatibility tests.
 
 Wheels are built for Python 3.11 and newer. Previously published wheels for
 older Python versions remain available, and Kivy's `~=` pins let those
 installations keep resolving them.
 
 Stable Kivy 2.3.2 stands in for a Kivy 2.4 test profile until a 2.4 branch
-exists. As a result, ANGLE, GLEW and GStreamer are tested only against SDL2-era
-Kivy; Kivy `master` (SDL3) is exercised by the SDL3 workflow.
+exists. Kivy `master` (Kivy 3) isn't tested here, because it doesn't use these
+wheels.
 
-No Kivy release or `master` supports Python 3.15 yet, and no `kivy_deps` wheels
+No Kivy release supports Python 3.15 yet, and no `kivy_deps` wheels
 for it are published, so every 3.15 row (`package-test: smoke`) runs
 `Test-wheel-smoke` from [`ci/windows_smoke.ps1`](../ci/windows_smoke.ps1)
 instead of the Kivy suite. It installs the local wheel pair,
@@ -48,8 +54,6 @@ libraries are installed. Per dependency it also:
   the `playbin`, `appsink`, `videoconvert` and `audioconvert` elements.
 * SDL2: checks SDL2, SDL2_image, SDL2_mixer and SDL2_ttf versions against
   `win/sdl2.py` and initializes the image and audio formats Kivy requests.
-* SDL3: checks SDL3, SDL3_image, SDL3_mixer and SDL3_ttf versions against
-  `win/build_sdl3.ps1` and initializes SDL3_mixer and SDL3_ttf.
 
 Switch the 3.15 rows to the Kivy suite once a Kivy version supports Python 3.15
 and the other `kivy_deps` it installs have 3.15 wheels.
@@ -63,8 +67,8 @@ On Python 3.14, Kivy 2.3.2 itself requires ANGLE 0.5.0.
 `Test-kivy -KivyTestTarget stable` selects released Kivy 2.3.2 and the
 pytest 8.3.5 / pytest-asyncio 0.24.0 pins in
 [`ci/kivy-stable-test-constraints.txt`](../ci/kivy-stable-test-constraints.txt).
-`Test-kivy -KivyTestTarget development` selects current master. The helper logs
-the actual source commit, backend, Kivy version, and runner versions.
+The helper logs the actual source commit, backend, Kivy version, and runner
+versions.
 
 Integration explicitly reinstalls the locally built runtime/development wheel
 pair. Their file URLs and SHA-256 hashes constrain both runtime and isolated

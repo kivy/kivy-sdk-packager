@@ -68,6 +68,9 @@ Binaries for Windows are built as wheels that can be installed via
 [pip](https://pypi.org/project/pip/). They are uploaded and hosted on the 
 [Python Package Index](https://pypi.org/) (PyPI).
 
+These wheels are for Kivy 2.x. Kivy 3's Windows wheels include the libraries they
+need, so Kivy 3 doesn't use them.
+
 Four variants are released - they contain support for different  
 [OpenGL ES](https://en.wikipedia.org/wiki/OpenGL_ES) implementations and other
 libraries:

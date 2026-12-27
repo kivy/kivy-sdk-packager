@@ -14,7 +14,6 @@ import argparse
 import ctypes
 import importlib
 from pathlib import Path
-import re
 import sysconfig
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -152,46 +151,8 @@ def smoke_test_gstreamer():
                                   'libs/gobject-2.0.lib'])
 
 
-def sdl3_version(library, function):
-    getter = getattr(library, function)
-    getter.restype = ctypes.c_int
-    number = getter()
-    return '{}.{}.{}'.format(number // 1000000, number // 1000 % 1000, number % 1000)
-
-
-def smoke_test_sdl3():
-    script = (ROOT / 'win' / 'build_sdl3.ps1').read_text()
-    versions = dict(re.findall(r'\$WINDOWS__(SDL3\w*?)__VERSION\s*=\s*"([^"]+)"', script))
-
-    sdl = ctypes.CDLL('SDL3')
-    check_version('SDL3', sdl3_version(sdl, 'SDL_GetVersion'), versions['SDL3'])
-    image = ctypes.CDLL('SDL3_image')
-    check_version('SDL3_image', sdl3_version(image, 'IMG_Version'), versions['SDL3_IMAGE'])
-
-    mixer = ctypes.CDLL('SDL3_mixer')
-    check_version('SDL3_mixer', sdl3_version(mixer, 'MIX_Version'), versions['SDL3_MIXER'])
-    mixer.MIX_Init.restype = ctypes.c_bool
-    if not mixer.MIX_Init():
-        raise RuntimeError('SDL3_mixer could not initialize')
-    mixer.MIX_Quit()
-
-    ttf = ctypes.CDLL('SDL3_ttf')
-    check_version('SDL3_ttf', sdl3_version(ttf, 'TTF_Version'), versions['SDL3_TTF'])
-    ttf.TTF_Init.restype = ctypes.c_bool
-    if not ttf.TTF_Init():
-        raise RuntimeError('SDL3_ttf could not initialize')
-    ttf.TTF_Quit()
-
-    headers = ['SDL3/SDL.h', 'SDL3_image/SDL_image.h', 'SDL3_mixer/SDL_mixer.h',
-               'SDL3_ttf/SDL_ttf.h']
-    libs = ['SDL3.lib', 'SDL3_image.lib', 'SDL3_mixer.lib', 'SDL3_ttf.lib']
-    check_dev_files('sdl3', ['include/' + name for name in headers] +
-                    ['libs/' + name for name in libs])
-
-
 SMOKE_TESTS = {'angle': smoke_test_angle, 'glew': smoke_test_glew,
-               'gstreamer': smoke_test_gstreamer, 'sdl2': smoke_test_sdl2,
-               'sdl3': smoke_test_sdl3}
+               'gstreamer': smoke_test_gstreamer, 'sdl2': smoke_test_sdl2}
 
 
 def smoke_test(target):
